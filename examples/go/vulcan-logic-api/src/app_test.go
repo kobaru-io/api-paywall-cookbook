@@ -8,92 +8,109 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+	x402 "github.com/x402-foundation/x402/go/v2"
+	x402http "github.com/x402-foundation/x402/go/v2/http"
 )
 
-// mockFacilitator returns a test server that provides /supported response
-func mockFacilitator() *httptest.Server {
-	return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/supported" {
-			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(map[string]interface{}{
-				"kinds": []map[string]interface{}{
-					{
-						"x402Version": 2,
-						"scheme":      "exact",
-						"network":     BaseNetworkID,
-						"extra": map[string]interface{}{
-							"asset":    BaseAssetAddress,
-							"name":     "USDC",
-							"version":  "2",
-							"decimals": 6,
-						},
-					},
-				},
-				"signers": map[string][]string{
-					BaseNetworkID: {"0x67a3176Acd5Db920747eef65b813B028Ad143CdB"},
-				},
-			})
-			return
-		}
-		// Other endpoints (verify, settle) return empty success
-		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{"success": true})
-	}))
+const testWallet = "0x1234567890123456789012345678901234567890"
+
+func supportedFixture() x402.SupportedResponse {
+	return x402.SupportedResponse{
+		Kinds: []x402.SupportedKind{{
+			X402Version: 2, Scheme: "exact", Network: BaseNetworkID,
+			Extra: map[string]interface{}{
+				"asset": BaseAssetAddress, "name": "USDC", "version": "2", "decimals": 6,
+			},
+		}},
+		Extensions: []string{},
+		Signers:    map[string][]string{"eip155:*": {testWallet}},
+	}
 }
 
-// Helper to create a test app with mock facilitator
-func createTestApp() http.Handler {
-	server := mockFacilitator()
-	// Note: server.Close() should be called after tests, but for simplicity we skip it
+func mockFacilitator(t *testing.T) *httptest.Server {
+	t.Helper()
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Path == "/supported" {
+			require.NoError(t, json.NewEncoder(w).Encode(supportedFixture()))
+			return
+		}
+		http.NotFound(w, r)
+	}))
+	t.Cleanup(server.Close)
+	return server
+}
 
-	config := AppConfig{
-		BaseWalletAddress: "0xTestWallet",
-		FacilitatorURL:    server.URL,
-		GeminiAPIKey:      "dummy-key",
+func createTestApp(t *testing.T) http.Handler {
+	t.Helper()
+	server := mockFacilitator(t)
+	return CreateApp(AppConfig{
+		BaseWalletAddress: testWallet, FacilitatorURL: server.URL, GeminiAPIKey: "dummy-key",
+	})
+}
+
+func adviceRequest(router http.Handler, signature string) *httptest.ResponseRecorder {
+	w := httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodPost, "/advice", strings.NewReader(`{"question":"Logic?"}`))
+	req.Header.Set("Content-Type", "application/json")
+	if signature != "" {
+		req.Header.Set("PAYMENT-SIGNATURE", signature)
 	}
-	return CreateApp(config)
+	router.ServeHTTP(w, req)
+	return w
 }
 
 func TestHealthEndpoint(t *testing.T) {
-	router := createTestApp()
-
+	guard := guardHTTP(t, "")
+	router := createTestApp(t)
 	w := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "/health", nil)
-	router.ServeHTTP(w, req)
-
+	router.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/health", nil))
 	assert.Equal(t, http.StatusOK, w.Code)
-
 	var response map[string]string
-	err := json.Unmarshal(w.Body.Bytes(), &response)
-	assert.NoError(t, err)
+	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &response))
 	assert.Equal(t, "functional", response["status"])
+	assert.Zero(t, guard.aiCalls.Load())
 }
 
 func TestRootEndpoint(t *testing.T) {
-	router := createTestApp()
-
+	guard := guardHTTP(t, "")
+	router := createTestApp(t)
 	w := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "/", nil)
-	router.ServeHTTP(w, req)
-
+	router.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/", nil))
 	assert.Equal(t, http.StatusOK, w.Code)
 	assert.Contains(t, w.Body.String(), "Vulcan Logic API")
+	assert.Zero(t, guard.aiCalls.Load())
 }
 
 func TestAdviceEndpoint_PaymentRequired(t *testing.T) {
-	router := createTestApp()
-
-	// Request without payment headers
-	body := strings.NewReader(`{"question": "Logic?"}`)
-	w := httptest.NewRecorder()
-	req, _ := http.NewRequest("POST", "/advice", body)
-	req.Header.Set("Content-Type", "application/json")
-
-	router.ServeHTTP(w, req)
-
-	// x402 middleware should intercept and return 402
+	guard := guardHTTP(t, "")
+	w := adviceRequest(createTestApp(t), "")
 	assert.Equal(t, http.StatusPaymentRequired, w.Code)
+	assert.True(t, w.Header().Get("PAYMENT-REQUIRED") != "")
+	required, err := x402http.Newx402HTTPClient(nil).GetPaymentRequiredResponse(
+		map[string]string{"PAYMENT-REQUIRED": w.Header().Get("PAYMENT-REQUIRED")}, w.Body.Bytes())
+	require.NoError(t, err)
+	assert.Equal(t, 2, required.X402Version)
+	require.Len(t, required.Accepts, 1)
+	option := required.Accepts[0]
+	assert.Equal(t, "exact", option.Scheme)
+	assert.Equal(t, BaseNetworkID, option.Network)
+	assert.Equal(t, BaseAssetAddress, option.Asset)
+	assert.Equal(t, testWallet, option.PayTo)
+	assert.Equal(t, "1000", option.Amount)
+	assert.Equal(t, 60, option.MaxTimeoutSeconds)
+	assert.Equal(t, "USDC", option.Extra["name"])
+	assert.Equal(t, "2", option.Extra["version"])
+	require.NotNil(t, required.Resource)
+	assert.Equal(t, "http://example.com/advice", required.Resource.URL)
+	assert.Equal(t, "Logical advice from Mr. Spock", required.Resource.Description)
+	assert.Zero(t, guard.aiCalls.Load())
+}
 
-	// Verify x402 headers are present (checking v2 header)
-	assert.NotEmpty(t, w.Header().Get("PAYMENT-REQUIRED") != "" || w.Header().Get("WWW-AUTHENTICATE") != "")
+func TestAdviceEndpoint_MalformedPayment(t *testing.T) {
+	guard := guardHTTP(t, "")
+	w := adviceRequest(createTestApp(t), "not-base64")
+	assert.Equal(t, http.StatusBadRequest, w.Code)
+	assert.Zero(t, guard.aiCalls.Load())
 }

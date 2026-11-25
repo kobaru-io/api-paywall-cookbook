@@ -9,11 +9,11 @@ import (
 	"strings"
 	"time"
 
-	x402 "github.com/coinbase/x402/go"
-	x402http "github.com/coinbase/x402/go/http"
-	x402gin "github.com/coinbase/x402/go/http/gin"
-	x402evm "github.com/coinbase/x402/go/mechanisms/evm/exact/server"
 	"github.com/gin-gonic/gin"
+	x402 "github.com/x402-foundation/x402/go/v2"
+	x402http "github.com/x402-foundation/x402/go/v2/http"
+	x402gin "github.com/x402-foundation/x402/go/v2/http/gin"
+	x402evm "github.com/x402-foundation/x402/go/v2/mechanisms/evm/exact/server"
 	"google.golang.org/genai"
 )
 
@@ -217,14 +217,14 @@ func generateSpockAdvice(ctx context.Context, client *genai.Client, question str
 		return "", err
 	}
 
-	if resp == nil || len(resp.Candidates) == 0 || len(resp.Candidates[0].Content.Parts) == 0 {
+	if resp == nil || len(resp.Candidates) == 0 || resp.Candidates[0] == nil || resp.Candidates[0].Content == nil || len(resp.Candidates[0].Content.Parts) == 0 {
 		return "No logical response could be formulated.", nil
 	}
 
 	// Extract text from the first part
 	// Note: genai SDK structure might vary, adjusting for common structure
 	part := resp.Candidates[0].Content.Parts[0]
-	if part.Text != "" {
+	if part != nil && part.Text != "" {
 		return part.Text, nil
 	}
 

@@ -94,8 +94,8 @@ You pay **$0.10 USDC per restoration** on the SKALE network, which offers ~1 sec
 ## Prerequisites
 
 **Required:**
-- Python 3.12+ (tested with 3.12, should work with 3.10+)
-- pip or uv for package management
+- Python **3.12.16** (pinned in `.python-version`; project metadata requires Python >=3.12)
+- pip or **uv 0.13.6** for package management
 - EVM wallet for receiving payments
 - Google AI API key ([get one free](https://makersuite.google.com/app/apikey))
 
@@ -117,24 +117,35 @@ cd api-paywall-cookbook/examples/python/photo-restoration-api
 
 ```bash
 # Create virtual environment
-python -m venv venv
+python3.12 --version  # Expected: Python 3.12.16
+python3.12 -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
 
 # Install dependencies
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 **Using uv (modern, faster):**
 
 ```bash
-# Install uv if you haven't already
-curl -LsSf https://astral.sh/uv/install.sh | sh
+# Use uv 0.13.6 from your isolated tool manager or runner
+uv --version  # Expected: uv 0.13.6
 
 # Create virtual environment and install dependencies
-uv venv
+uv venv --python 3.12.16
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-uv pip install -r requirements.txt
+uv pip install --python .venv/bin/python -r requirements.txt
+uv pip freeze --python .venv/bin/python
 ```
+
+These commands pin the tooling, not the dependency tree: `requirements.txt` uses
+minimum versions and this project does not yet have a dependency lock. Each install
+resolves the available packages; it does not reproduce an existing production environment.
+
+The phase-1 baseline installs successfully on Python 3.12.16, but the test suite
+does not pass with that resolution. Importing `google-genai` 3.0.0 raises an invalid
+escape error under the existing pytest warning policy. The runtime pin alone does
+not establish application compatibility.
 
 ### Step 3: Configure environment
 

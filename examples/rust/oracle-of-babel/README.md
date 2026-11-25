@@ -46,7 +46,8 @@ This makes the Oracle an ideal candidate for **microtransaction monetization via
 ## 🔑 Prerequisites (Your Keys to the Labyrinth)
 
 Before you may enter:
-- **Rust 1.70+** — The language of systems, forged for eternity ([rustup.rs](https://rustup.rs))
+- **Rust 1.99.1** — Pinned in `rust-toolchain.toml` with the minimal profile, rustfmt and clippy ([rustup.rs](https://rustup.rs))
+- **Native build tools, pkg-config and OpenSSL development libraries** — Required by the current TLS dependency tree. On Alpine, install `musl-dev`, `pkgconf`, `openssl-dev` and `openssl-libs-static` in your isolated build environment.
 - **Docker** — Optional vessel for containerized wandering
 
 ---
@@ -54,6 +55,15 @@ Before you may enter:
 ## 🚪 Entering the Library
 
 ### Step I: Prepare the Environment
+
+Select the pinned toolchain in your isolated runner or project environment, then prepare the locked dependencies:
+```bash
+rustc --version  # Expected: rustc 1.99.1
+cargo --version  # Expected: cargo 1.99.1
+cargo fetch --locked
+```
+
+The toolchain pin selects the development compiler; it does not declare a minimum supported Rust version.
 
 Copy the configuration template:
 ```bash
@@ -399,8 +409,12 @@ The official libraryofbabel.info uses a **proprietary scrambling algorithm** and
 ## 🧪 Testing the Infinite
 
 ```bash
-cargo test
+cargo test --offline --locked
+cargo build --offline --locked --release --bin standalone
 ```
+
+Run `cargo fetch --locked` first while registry access is available. The offline
+commands use the existing lock and cached dependencies without contacting a registry.
 
 The tests verify:
 - Base-29 encoding survives the roundtrip

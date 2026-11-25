@@ -38,7 +38,7 @@ The API logic in `src/app.ts` is **100% platform-agnostic**. The `deploy/` direc
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 24.22.1 and npm 11.19.1 (see `.node-version`)
 - A Solana or Base wallet address to receive payments
 
 ### Installation
@@ -48,8 +48,8 @@ The API logic in `src/app.ts` is **100% platform-agnostic**. The `deploy/` direc
 git clone https://github.com/kobaru/api-paywall-cookbook.git
 cd api-paywall-cookbook/examples/nodejs/deep-thought-api
 
-# Install dependencies
-npm install
+# Install dependencies from the committed lockfile (frozen install)
+npm ci
 
 # Configure environment
 cp .env.example .env

@@ -38,7 +38,7 @@ This high-performance API uses the **Bun** runtime to deliver a Socratic teachin
 
 ### Prerequisites
 
-- [Bun](https://bun.sh) v1.1+
+- [Bun](https://bun.sh) **1.4.4** (pinned in `.bun-version` and `packageManager`; supported range `>=1.4.4 <1.5`)
 - Google AI Studio API Key ([Get one here](https://aistudio.google.com))
 - EVM wallet address to receive payments
 
@@ -46,7 +46,8 @@ This high-performance API uses the **Bun** runtime to deliver a Socratic teachin
 
 ```bash
 # 1. Install dependencies
-bun install
+bun --version  # Expected: 1.4.4
+bun install --frozen-lockfile
 
 # 2. Configure environment
 cp .env.example .env
@@ -57,6 +58,8 @@ bun run dev
 ```
 
 The server runs at `http://localhost:3000`.
+
+Use `bun.lock` as the dependency lock. The legacy npm lock is not the Bun dependency tree.
 
 ---
 
@@ -466,6 +469,21 @@ Run the test suite:
 bun test
 ```
 
+To check module-mock isolation, also run each file in a separate process:
+
+```bash
+for file in test/{ai,app,history,ledger,pricing,state}.test.ts; do
+  bun test "$file" || exit 1
+done
+bun run typecheck
+```
+
+The phase-1 baseline on Bun 1.4.4 passes all 46 tests, both together and in
+separate processes. Type checking still fails on existing `requestId` context
+types and an object-spread type error; the runtime pin does not resolve those errors.
+Tests use mocked services and temporary SQLite files. Run them in a disposable
+project copy without `.env` or development databases and with outbound network disabled.
+
 The suite includes 46+ tests covering:
 - Input validation and sanitization
 - Balance operations and atomicity
@@ -478,7 +496,7 @@ The suite includes 46+ tests covering:
 
 | Component | Technology |
 |-----------|------------|
-| Runtime | [Bun](https://bun.sh) v1.1+ |
+| Runtime | [Bun](https://bun.sh) 1.4.4 |
 | Framework | [Hono](https://hono.dev) |
 | Payments | x402 SDK v2 |
 | AI | Vercel AI SDK (Google Gemini) |
