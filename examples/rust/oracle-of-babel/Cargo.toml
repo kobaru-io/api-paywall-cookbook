@@ -16,7 +16,8 @@ path = "deploy/standalone/main.rs"
 
 [dependencies]
 # Web framework
-actix-web = "4"
+# Only the features the Oracle uses: no cookies, HTTP/2 or compression
+actix-web = { version = "4", default-features = false, features = ["macros", "unicode"] }
 actix-rt = "2"
 
 # Serialization
