@@ -10,7 +10,6 @@
 # - Runtime versions (Node, Python, Rust, Go toolchains) are pinned per
 #   example and only receive patch updates here; bump them by hand together
 #   with .node-version, .python-version, rust-toolchain.toml and go.mod.
-# - skale-hackaton/ is intentionally excluded.
 version: 2
 
 updates:
