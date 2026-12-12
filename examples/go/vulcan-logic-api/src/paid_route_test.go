@@ -32,7 +32,7 @@ func TestAdviceEndpointAuthorizedFixture(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			ai := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				assert.Equal(t, "/v1beta/models/gemini-2.5-flash:generateContent", r.URL.Path)
+				assert.Equal(t, "/v1/models/gemini-2.5-flash:generateContent", r.URL.Path)
 				w.Header().Set("Content-Type", "application/json")
 				w.WriteHeader(tc.aiStatus)
 				_, _ = w.Write([]byte(tc.aiBody))
