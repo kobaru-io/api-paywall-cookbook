@@ -204,7 +204,7 @@ jobs:
 
     - name: Install dependencies
       run: |
-        pip install -r requirements.txt
+        pip install -e ".[dev]"
 
     - name: Run tests
       run: |

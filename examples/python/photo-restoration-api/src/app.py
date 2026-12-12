@@ -41,7 +41,7 @@ from x402.http.middleware.fastapi import PaymentMiddlewareASGI
 from x402.http.types import RouteConfig
 from x402.server import x402ResourceServer
 from x402.mechanisms.evm.exact import ExactEvmServerScheme
-from x402.mechanisms.evm import utils as evm_utils
+from decimal import Decimal, InvalidOperation
 
 def fetch_network_config_from_facilitator(facilitator_url: str, network_id: str, asset_address: str) -> dict | None:
     """
@@ -88,54 +88,49 @@ def fetch_network_config_from_facilitator(facilitator_url: str, network_id: str,
         return None
 
 
-def setup_network_config(facilitator_url: str, network_id: str, asset_address: str) -> None:
+def build_asset_price(facilitator_url: str, network_id: str, asset_address: str, price: str) -> dict:
     """
-    Configure the x402 SDK for the specified network.
-    Fetches token metadata from facilitator to ensure EIP-712 signature compatibility.
+    Build the route price as an x402 AssetAmount for the configured network.
+
+    The SDK only knows default assets for some networks (SKALE is not one of them),
+    so we pass the amount in atomic units together with the asset address and its
+    EIP-712 domain (name/version). The token metadata comes from the facilitator so
+    client signatures match what the facilitator verifies.
 
     Args:
         facilitator_url: URL of the facilitator
         network_id: Network ID in CAIP-2 format (e.g., eip155:1187947933)
         asset_address: Token contract address
+        price: Human-readable USD price (e.g., "$0.10")
+
+    Returns:
+        AssetAmount dict with amount (atomic units), asset and extra (name, version)
     """
-    # Extract chain ID from network ID (e.g., "eip155:1187947933" -> 1187947933)
-    try:
-        chain_id = int(network_id.split(":")[1])
-    except (IndexError, ValueError):
+    if not network_id.startswith("eip155:") or not network_id.split(":")[1].isdigit():
         raise ValueError(f"Invalid network ID format: {network_id}. Expected CAIP-2 format (e.g., eip155:1187947933)")
 
-    # Check if network is already configured in x402
-    if network_id in evm_utils.NETWORK_CONFIGS:
-        logger.info(f"Network {network_id} already configured in x402 SDK")
-        return
-
-    # Fetch config from facilitator
     asset_config = fetch_network_config_from_facilitator(facilitator_url, network_id, asset_address)
-
     if asset_config:
-        network_config = {
-            "chain_id": chain_id,
-            "default_asset": asset_config,
-            "supported_assets": {"USDC": asset_config},
-        }
-        evm_utils.NETWORK_CONFIGS[network_id] = network_config
-        logger.info(f"Added network config from facilitator: {network_id} ({asset_config['name']})")
+        logger.info(f"Loaded asset metadata from facilitator: {network_id} ({asset_config['name']})")
     else:
         # Fallback: use provided asset address with generic name
-        logger.warning(f"Using fallback config for {network_id} (facilitator lookup failed)")
-        fallback_config = {
-            "address": asset_address,
-            "name": "USDC",  # Generic fallback - may cause signature issues
-            "version": "2",
-            "decimals": 6,
-        }
-        network_config = {
-            "chain_id": chain_id,
-            "default_asset": fallback_config,
-            "supported_assets": {"USDC": fallback_config},
-        }
-        evm_utils.NETWORK_CONFIGS[network_id] = network_config
-        logger.warning("Fallback config may cause EIP-712 signature verification failures")
+        logger.warning(f"Using fallback asset metadata for {network_id} (facilitator lookup failed)")
+        logger.warning("Fallback metadata may cause EIP-712 signature verification failures")
+        asset_config = {"address": asset_address, "name": "USDC", "version": "2", "decimals": 6}
+
+    try:
+        usd_amount = Decimal(price.strip().lstrip("$"))
+    except InvalidOperation:
+        raise ValueError(f"Invalid price: {price}. Expected a USD amount such as $0.10")
+    atomic_amount = int(usd_amount * (Decimal(10) ** int(asset_config["decimals"])))
+    if atomic_amount <= 0:
+        raise ValueError(f"Price must be greater than zero: {price}")
+
+    return {
+        "amount": str(atomic_amount),
+        "asset": asset_address,
+        "extra": {"name": asset_config["name"], "version": asset_config["version"]},
+    }
 
 # Our service imports
 from services.opencv_processor import OpenCVProcessor
@@ -360,8 +355,10 @@ async def create_app(config: AppConfig) -> FastAPI:
 
     # 4. Setup x402 Payment System (Official Pattern)
 
-    # Configure network in x402 SDK (fetches token metadata from facilitator)
-    setup_network_config(config.facilitator_url, config.network_id, config.asset_address)
+    # Build the route price as an AssetAmount (fetches token metadata from facilitator)
+    restoration_price = build_asset_price(
+        config.facilitator_url, config.network_id, config.asset_address, config.restoration_price
+    )
 
     # Create facilitator client with custom httpx client that has proper timeout/keepalive settings
     # This prevents stale connections from causing settlement failures after long Gemini processing
@@ -411,7 +408,7 @@ async def create_app(config: AppConfig) -> FastAPI:
                 PaymentOption(
                     scheme="exact",
                     pay_to=config.wallet_address,
-                    price=config.restoration_price,
+                    price=restoration_price,
                     network=config.network_id,
                 )
             ]

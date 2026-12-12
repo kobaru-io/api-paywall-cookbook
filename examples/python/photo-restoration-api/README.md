@@ -94,8 +94,8 @@ You pay **$0.10 USDC per restoration** on the SKALE network, which offers ~1 sec
 ## Prerequisites
 
 **Required:**
-- Python 3.12+ (tested with 3.12, should work with 3.10+)
-- pip or uv for package management
+- Python 3.12 (3.12.16 pinned in `.python-version`)
+- [uv](https://docs.astral.sh/uv/) (recommended) or pip for package management
 - EVM wallet for receiving payments
 - Google AI API key ([get one free](https://makersuite.google.com/app/apikey))
 
@@ -113,27 +113,25 @@ cd api-paywall-cookbook/examples/python/photo-restoration-api
 
 ### Step 2: Install dependencies
 
-**Using pip (standard):**
+Dependencies are declared in `pyproject.toml` and locked in `uv.lock`.
 
-```bash
-# Create virtual environment
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-
-# Install dependencies
-pip install -r requirements.txt
-```
-
-**Using uv (modern, faster):**
+**Using uv (recommended, installs the exact locked versions):**
 
 ```bash
 # Install uv if you haven't already
 curl -LsSf https://astral.sh/uv/install.sh | sh
 
-# Create virtual environment and install dependencies
-uv venv
+# Create .venv and install the locked dependencies, including test tools
+uv sync --frozen --extra dev
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-uv pip install -r requirements.txt
+```
+
+**Using pip (resolves the version ranges in `pyproject.toml`, not the lock):**
+
+```bash
+python -m venv .venv
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
 ```
 
 ### Step 3: Configure environment
@@ -448,9 +446,10 @@ All dependencies are verified on PyPI:
    - Track 402→403 patterns (payment bypass attempts)
 
 5. **Regular Dependency Updates**
+   Dependabot opens weekly pull requests for `uv.lock`. To update locally:
    ```bash
-   pip list --outdated
-   pip install --upgrade package-name
+   uv lock --upgrade
+   uv sync --frozen --extra dev && pytest
    ```
 
 ---
@@ -588,7 +587,7 @@ The project includes a comprehensive test suite with unit tests and integration 
 
 ```bash
 # Install test dependencies (if not already installed)
-pip install pytest pytest-asyncio pytest-cov httpx
+uv sync --frozen --extra dev
 
 # Run all tests
 pytest
@@ -644,8 +643,8 @@ graph TD
     Root --> EnvExample[.env.example<br/><i>Environment template</i>]
     Root --> GitIgnore[.gitignore<br/><i>Python ignore rules</i>]
     Root --> Pytest[pytest.ini<br/><i>Pytest configuration</i>]
-    Root --> Requirements[requirements.txt<br/><i>Python dependencies</i>]
-    Root --> Pyproject[pyproject.toml<br/><i>Modern Python config</i>]
+    Root --> Pyproject[pyproject.toml<br/><i>Dependencies and tool config</i>]
+    Root --> Lock[uv.lock<br/><i>Locked dependency versions</i>]
     Root --> Readme[README.md<br/><i>This file</i>]
 
     Src --> AppPy[app.py<br/><i>FastAPI app factory with x402</i>]
@@ -913,8 +912,8 @@ pytest
 
 Ensure virtual environment is activated and dependencies are installed:
 ```bash
-source venv/bin/activate
-pip install -r requirements.txt
+uv sync --frozen --extra dev
+source .venv/bin/activate
 ```
 
 ### 007 agent issues
