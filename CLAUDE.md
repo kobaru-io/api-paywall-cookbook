@@ -11,7 +11,7 @@ For these languages, NEVER implement x402 protocol manually. ALWAYS use official
 | Language | SDK packages | Reference example |
 |----------|-------------|-------------------|
 | TypeScript/Node.js/Bun | `@x402/core`, `@x402/hono`, `@x402/svm`, `@x402/evm` | `examples/nodejs/deep-thought-api/` |
-| Go | `github.com/coinbase/x402/go` | `examples/go/vulcan-logic-api/` |
+| Go | `github.com/x402-foundation/x402/go/v2` | `examples/go/vulcan-logic-api/` |
 | Python | `x402` (`x402[fastapi,evm]`) | `examples/python/photo-restoration-api/` |
 
 NEVER (when an SDK exists for the language):
@@ -59,15 +59,16 @@ import { paymentMiddleware } from "@x402/core"           // WRONG package
 CORRECT:
 ```go
 import (
-    x402 "github.com/coinbase/x402/go"
-    x402http "github.com/coinbase/x402/go/http"
-    x402gin "github.com/coinbase/x402/go/http/gin"
-    x402evm "github.com/coinbase/x402/go/mechanisms/evm/exact/server"
+    x402 "github.com/x402-foundation/x402/go/v2"
+    x402http "github.com/x402-foundation/x402/go/v2/http"
+    x402gin "github.com/x402-foundation/x402/go/v2/http/gin"
+    x402evm "github.com/x402-foundation/x402/go/v2/mechanisms/evm/exact/server"
 )
 ```
 
 WRONG (will fail):
 ```go
+import "github.com/coinbase/x402/go"                    // LEGACY module path, replaced by github.com/x402-foundation/x402/go/v2
 import "github.com/coinbase/x402/go/pkg/x402"           // WRONG path
 import "github.com/coinbase/x402/go/pkg/schemes/svm"    // WRONG path
 import "github.com/coinbase/x402/go/pkg/schemes/evm"    // WRONG path

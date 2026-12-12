@@ -69,6 +69,7 @@ Before you can cast this spell, you must gather these artifacts:
 1.  **A Key to the Oracle**: A Google AI Studio API key (obtain from [aistudio.google.com](https://aistudio.google.com)).
 2.  **A Pouch of Tokens**: A Solana Devnet wallet to receive the tithes (and to pay them, if you are testing the incantations).
 3.  **The Vessel**: Docker, to contain the spirit of the application.
+4.  **Local Toolchain**: Node.js 24.22.1 and npm 11.19.1 (see `.node-version`). Run `npm ci` from this project directory for a frozen install from the committed lockfile.
 
 ## ⚗️ Brewing the Potion (Setup)
 

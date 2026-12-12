@@ -69,7 +69,8 @@ api-paywall-cookbook/
 
 - A [Kobaru account](https://www.kobaru.io/signup) (or self-hosted facilitator)
 - A wallet with funds on a supported blockchain (Solana, Base, SKALE, etc.)
-- Node.js 18+, Python 3.12+, or Go 1.23+ (depending on the example)
+- For the Node.js examples and `tools/007-test-agent`: Node.js 24.22.1 and npm 11.19.1. Use `npm ci` to install the committed lockfile.
+- For Bun, Go, Python and Rust: use the runtime version documented in the selected example. Each example has its own dependencies; do not install from the repository root.
 
 ### Quick Start
 
@@ -96,7 +97,7 @@ api-paywall-cookbook/
 4. **Install dependencies and run**
 
    ```bash
-   npm install
+   npm ci
    npm run dev
    ```
 
@@ -105,7 +106,7 @@ api-paywall-cookbook/
    ```bash
    # Using the 007 Test Agent (recommended)
    cd tools/007-test-agent
-   npm install
+   npm ci
    npm start http://localhost:3000/answer
 
    # Or use curl to see the 402 response
@@ -275,7 +276,7 @@ A universal testing tool for x402-enabled APIs. Test **any** paywalled endpoint 
 **Quick Usage:**
 ```bash
 cd tools/007-test-agent
-npm install
+npm ci
 cp .env.example .env
 # Add your SVM_PRIVATE_KEY to .env
 
