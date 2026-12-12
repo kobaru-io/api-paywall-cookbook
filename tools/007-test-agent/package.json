@@ -12,7 +12,7 @@
         "typecheck": "tsc --noEmit"
     },
     "dependencies": {
-        "@scure/base": "1.2.6",
+        "@scure/base": "2.4.0",
         "@solana/kit": "8.6.0",
         "@solana/signers": "8.6.0",
         "@x402/evm": "2.33.0",
