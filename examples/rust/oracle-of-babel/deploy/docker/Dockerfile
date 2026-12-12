@@ -1,5 +1,8 @@
 # Build Stage
-FROM rust:1.75-alpine AS builder
+FROM rust:1.99.1-alpine@sha256:44819b27be4c97b0e4d7203bd2e02c4820f97700211b6a37fb4c246a2de59383 AS builder
+
+# Use the image toolchain (matches rust-toolchain.toml) without installing extra components
+ENV RUSTUP_TOOLCHAIN=1.99.1
 
 WORKDIR /app
 
@@ -15,7 +18,7 @@ RUN mkdir -p src deploy/standalone && \
     echo "pub fn dummy() {}" > src/lib.rs
 
 # Build dependencies (this layer will be cached)
-RUN cargo build --release --bin standalone || true
+RUN cargo build --locked --release --bin standalone || true
 
 # Remove dummy files
 RUN rm -rf src deploy
@@ -24,10 +27,11 @@ RUN rm -rf src deploy
 COPY . .
 
 # Build the application
-RUN cargo build --release --bin standalone
+# Touch the real sources so Cargo rebuilds them instead of reusing the dummy build
+RUN touch src/lib.rs deploy/standalone/main.rs && cargo build --locked --release --bin standalone
 
 # Runtime Stage
-FROM alpine:3.19
+FROM alpine:3.24.2@sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6
 
 WORKDIR /app
 

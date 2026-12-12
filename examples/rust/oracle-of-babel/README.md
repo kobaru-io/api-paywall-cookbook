@@ -46,7 +46,7 @@ This makes the Oracle an ideal candidate for **microtransaction monetization via
 ## 🔑 Prerequisites (Your Keys to the Labyrinth)
 
 Before you may enter:
-- **Rust 1.70+** — The language of systems, forged for eternity ([rustup.rs](https://rustup.rs))
+- **Rust 1.99.1** — Pinned in `rust-toolchain.toml` (minimal profile, rustfmt and clippy) ([rustup.rs](https://rustup.rs)). TLS uses rustls, so no system OpenSSL is needed
 - **Docker** — Optional vessel for containerized wandering
 
 ---
@@ -399,7 +399,7 @@ The official libraryofbabel.info uses a **proprietary scrambling algorithm** and
 ## 🧪 Testing the Infinite
 
 ```bash
-cargo test
+cargo test --locked
 ```
 
 The tests verify:
