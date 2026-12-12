@@ -116,9 +116,12 @@ def mock_gemini_response():
     # Create a mock image part that simulates generated image
     mock_image = Image.new('RGB', (100, 100), color='blue')
 
+    image_buffer = io.BytesIO()
+    mock_image.save(image_buffer, format='PNG')
+
     mock_part = Mock()
-    mock_part.inline_data = True  # Indicates this part has image data
-    mock_part.as_image = Mock(return_value=mock_image)
+    # The restorer reads the raw generated image bytes from inline_data.data
+    mock_part.inline_data = Mock(data=image_buffer.getvalue(), mime_type='image/png')
     mock_part.text = None
 
     mock_response = Mock()
