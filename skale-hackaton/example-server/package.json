@@ -40,6 +40,6 @@
     "tsx": "^4.19.0",
     "typescript": "^5.7.0",
     "vitest": "^4.0.16",
-    "wrangler": "^4.4.0"
+    "wrangler": "^4.173.1"
   }
 }
