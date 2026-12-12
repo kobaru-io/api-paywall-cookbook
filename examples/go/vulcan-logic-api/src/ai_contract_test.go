@@ -29,7 +29,8 @@ func TestGenerateSpockAdvice(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				assert.Equal(t, http.MethodPost, r.Method)
-				assert.Equal(t, "/v1beta/models/gemini-2.5-flash:generateContent", r.URL.Path)
+				// genai >= 1.80 calls the stable v1 API by default
+				assert.Equal(t, "/v1/models/gemini-2.5-flash:generateContent", r.URL.Path)
 				var body struct {
 					Contents []*genai.Content `json:"contents"`
 				}
