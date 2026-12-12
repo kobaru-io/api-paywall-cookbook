@@ -37,7 +37,7 @@ This implementation charges **$0.001 USDC** per request on **Base Sepolia** test
 ## 🛠️ Prerequisites
 
 You will need:
-- **Go 1.26.11+** installed on your system (the `go` directive in `go.mod`; the Docker image builds with Go 1.26.11)
+- **Go 1.26.12+** installed on your system (the `go` directive in `go.mod`; the Docker image builds with Go 1.26.12)
 - **Base Sepolia wallet address** to receive payments (testnet)
 - **Google AI Studio API key** ([obtain here](https://aistudio.google.com/))
 - **Docker** (optional, for containerized deployment)
