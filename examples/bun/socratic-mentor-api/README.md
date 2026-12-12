@@ -38,7 +38,7 @@ This high-performance API uses the **Bun** runtime to deliver a Socratic teachin
 
 ### Prerequisites
 
-- [Bun](https://bun.sh) v1.1+
+- [Bun](https://bun.sh) 1.4.4 (pinned in `.bun-version` and `packageManager`)
 - Google AI Studio API Key ([Get one here](https://aistudio.google.com))
 - EVM wallet address to receive payments
 
@@ -46,7 +46,7 @@ This high-performance API uses the **Bun** runtime to deliver a Socratic teachin
 
 ```bash
 # 1. Install dependencies
-bun install
+bun install --frozen-lockfile
 
 # 2. Configure environment
 cp .env.example .env
@@ -478,7 +478,7 @@ The suite includes 46+ tests covering:
 
 | Component | Technology |
 |-----------|------------|
-| Runtime | [Bun](https://bun.sh) v1.1+ |
+| Runtime | [Bun](https://bun.sh) 1.4.4 |
 | Framework | [Hono](https://hono.dev) |
 | Payments | x402 SDK v2 |
 | AI | Vercel AI SDK (Google Gemini) |
