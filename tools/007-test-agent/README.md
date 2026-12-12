@@ -25,11 +25,13 @@ This elite digital asset is designed to **perform military-grade validation** of
 
 ### 1. Equip Tech (Install Dependencies)
 
-Initialize the gadgetry:
+Prerequisites: Node.js 24.22.1 and npm 11.19.1 (see `.node-version`).
+
+Initialize the gadgetry with a frozen install from the committed lockfile:
 
 ```bash
 cd tools/007-test-agent
-npm install
+npm ci
 ```
 
 ### 2. Encode Credentials (Configure Environment)
