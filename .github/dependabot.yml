@@ -42,6 +42,9 @@ updates:
         patterns: ["@x402/*"]
       cloudflare:
         patterns: [wrangler, "@cloudflare/*"]
+      # @vitest/* plugins require the exact same vitest version
+      vitest:
+        patterns: [vitest, "@vitest/*"]
       minor-and-patch:
         update-types: [minor, patch]
 
