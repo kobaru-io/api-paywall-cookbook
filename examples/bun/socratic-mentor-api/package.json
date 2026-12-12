@@ -25,18 +25,18 @@
     "author": "Kobaru.io",
     "license": "Apache-2.0",
     "dependencies": {
-        "@ai-sdk/google": "4.0.116",
-        "@x402/core": "2.30.0",
-        "@x402/evm": "2.30.0",
-        "@x402/hono": "2.30.0",
+        "@ai-sdk/google": "4.0.133",
+        "@x402/core": "2.33.0",
+        "@x402/evm": "2.33.0",
+        "@x402/hono": "2.33.0",
         "ai": "7.1.1",
         "dotenv": "17.4.2",
-        "hono": "4.13.17",
+        "hono": "4.13.23",
         "uuid": "14.0.3",
         "zod": "4.6.7"
     },
     "devDependencies": {
-        "@types/bun": "1.4.4",
+        "@types/bun": "1.4.5",
         "typescript": "5.9.3"
     }
 }
