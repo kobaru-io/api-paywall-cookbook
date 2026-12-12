@@ -1,0 +1,166 @@
+# Dependabot version updates for every example and tool.
+# Security updates are enabled in the repository settings and ignore the
+# schedule, grouping and cooldown below.
+#
+# Policy:
+# - Weekly, Monday morning (Sao Paulo time), one PR per group.
+# - Minor and patch updates are grouped per project; majors arrive one per PR.
+# - The x402 SDK packages release in lockstep, so they always move together.
+# - New releases wait 7 days (cooldown) before Dependabot proposes them.
+# - Runtime versions (Node, Python, Rust, Go toolchains) are pinned per
+#   example and only receive patch updates here; bump them by hand together
+#   with .node-version, .python-version, rust-toolchain.toml and go.mod.
+# - skale-hackaton/ is intentionally excluded.
+version: 2
+
+updates:
+  # ---------------------------------------------------------------------------
+  # Node.js (npm)
+  # ---------------------------------------------------------------------------
+  - package-ecosystem: npm
+    directories:
+      - /examples/nodejs/deep-thought-api
+      - /examples/nodejs/extract-wisdom-api
+      - /tools/007-test-agent
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Sao_Paulo
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
+    labels: [dependencies, javascript]
+    ignore:
+      # Node types follow the pinned Node 24 runtime
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
+    groups:
+      x402:
+        patterns: ["@x402/*"]
+      cloudflare:
+        patterns: [wrangler, "@cloudflare/*"]
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  # ---------------------------------------------------------------------------
+  # Bun
+  # ---------------------------------------------------------------------------
+  - package-ecosystem: bun
+    directory: /examples/bun/socratic-mentor-api
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Sao_Paulo
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
+    labels: [dependencies, javascript]
+    groups:
+      x402:
+        patterns: ["@x402/*"]
+      ai-sdk:
+        patterns: [ai, "@ai-sdk/*"]
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  # ---------------------------------------------------------------------------
+  # Go
+  # ---------------------------------------------------------------------------
+  - package-ecosystem: gomod
+    directory: /examples/go/vulcan-logic-api
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Sao_Paulo
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
+    labels: [dependencies, go]
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  # ---------------------------------------------------------------------------
+  # Rust
+  # ---------------------------------------------------------------------------
+  - package-ecosystem: cargo
+    directory: /examples/rust/oracle-of-babel
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Sao_Paulo
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
+    labels: [dependencies, rust]
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  # ---------------------------------------------------------------------------
+  # Python (uv.lock)
+  # ---------------------------------------------------------------------------
+  - package-ecosystem: uv
+    directory: /examples/python/photo-restoration-api
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Sao_Paulo
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
+    labels: [dependencies, python]
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  # ---------------------------------------------------------------------------
+  # Docker base images (tags are pinned by digest)
+  # ---------------------------------------------------------------------------
+  - package-ecosystem: docker
+    directories:
+      - /examples/nodejs/deep-thought-api/deploy/docker
+      - /examples/nodejs/extract-wisdom-api/deploy/docker
+      - /examples/go/vulcan-logic-api/deploy/docker
+      - /examples/python/photo-restoration-api/deploy/docker
+      - /examples/rust/oracle-of-babel/deploy/docker
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Sao_Paulo
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
+    labels: [dependencies, docker]
+    ignore:
+      # Runtimes are pinned per example (.node-version, .python-version,
+      # rust-toolchain.toml, go.mod); only patch releases are automatic.
+      - dependency-name: node
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: rust
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: golang
+        update-types: [version-update:semver-major, version-update:semver-minor]
+    groups:
+      base-images:
+        patterns: ["*"]
