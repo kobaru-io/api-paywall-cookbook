@@ -25,19 +25,19 @@
   "author": "Kobaru.io",
   "license": "Apache-2.0",
   "dependencies": {
-    "@hono/node-server": "2.1.11",
+    "@hono/node-server": "2.1.12",
     "@solana/kit": "8.6.0",
-    "@x402/core": "2.33.0",
-    "@x402/evm": "2.33.0",
-    "@x402/hono": "2.33.0",
-    "@x402/svm": "2.33.0",
+    "@x402/core": "2.34.0",
+    "@x402/evm": "2.34.0",
+    "@x402/hono": "2.34.0",
+    "@x402/svm": "2.34.0",
     "dotenv": "18.0.10",
     "hono": "4.13.23"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "5.20261210.1",
-    "@types/node": "24.19.4",
-    "tsx": "4.23.15",
+    "@cloudflare/workers-types": "5.20261211.1",
+    "@types/node": "24.19.5",
+    "tsx": "4.23.16",
     "typescript": "7.0.2",
     "vitest": "5.1.2",
     "wrangler": "4.173.1"
