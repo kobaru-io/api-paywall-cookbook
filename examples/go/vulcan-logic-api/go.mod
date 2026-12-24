@@ -8,7 +8,7 @@ require (
 	github.com/stretchr/testify v1.12.1
 	github.com/syumai/workers v0.36.0
 	github.com/x402-foundation/x402/go/v2 v2.34.0
-	google.golang.org/genai v1.82.0
+	google.golang.org/genai v1.84.0
 )
 
 require (
