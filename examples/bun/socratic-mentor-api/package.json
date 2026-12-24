@@ -25,13 +25,13 @@
     "author": "Kobaru.io",
     "license": "Apache-2.0",
     "dependencies": {
-        "@ai-sdk/google": "4.0.133",
-        "@x402/core": "2.33.0",
-        "@x402/evm": "2.33.0",
-        "@x402/hono": "2.33.0",
+        "@ai-sdk/google": "4.0.139",
+        "@x402/core": "2.34.0",
+        "@x402/evm": "2.34.0",
+        "@x402/hono": "2.34.0",
         "ai": "7.1.5",
         "dotenv": "18.0.10",
-        "hono": "4.13.23",
+        "hono": "4.13.27",
         "uuid": "14.0.3",
         "zod": "4.6.7"
     },
