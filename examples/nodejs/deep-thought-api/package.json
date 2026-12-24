@@ -25,7 +25,7 @@
   "author": "Kobaru.io",
   "license": "Apache-2.0",
   "dependencies": {
-    "@hono/node-server": "2.1.12",
+    "@hono/node-server": "2.1.13",
     "@solana/kit": "8.6.0",
     "@x402/core": "2.34.0",
     "@x402/evm": "2.34.0",
@@ -35,7 +35,7 @@
     "hono": "4.13.27"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "5.20261211.1",
+    "@cloudflare/workers-types": "5.20261216.1",
     "@types/node": "24.19.5",
     "tsx": "4.23.16",
     "typescript": "7.0.2",
