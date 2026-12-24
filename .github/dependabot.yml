@@ -36,6 +36,9 @@ updates:
       # Node types follow the pinned Node 24 runtime
       - dependency-name: "@types/node"
         update-types: [version-update:semver-major]
+      # @x402/hono requires hono <5; drop this once the SDK supports hono 5
+      - dependency-name: hono
+        update-types: [version-update:semver-major]
     groups:
       x402:
         patterns: ["@x402/*"]
@@ -63,6 +66,10 @@ updates:
       prefix: chore
       include: scope
     labels: [dependencies, javascript]
+    ignore:
+      # @x402/hono requires hono <5; drop this once the SDK supports hono 5
+      - dependency-name: hono
+        update-types: [version-update:semver-major]
     groups:
       x402:
         patterns: ["@x402/*"]
