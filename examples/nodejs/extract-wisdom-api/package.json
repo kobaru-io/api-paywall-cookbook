@@ -21,9 +21,9 @@
     "author": "Kobaru.io",
     "license": "Apache-2.0",
     "dependencies": {
-        "@google/genai": "3.11.1",
+        "@google/genai": "3.12.0",
         "@hono/node-server": "2.1.13",
-        "@solana/kit": "8.6.0",
+        "@solana/kit": "8.7.0",
         "@x402/core": "2.34.0",
         "@x402/extensions": "2.34.0",
         "@x402/hono": "2.34.0",
@@ -36,7 +36,7 @@
     "devDependencies": {
         "@types/node": "24.19.5",
         "tsx": "4.23.16",
-        "typescript": "7.0.2",
+        "typescript": "7.1.2",
         "vitest": "5.1.2"
     },
     "engines": {

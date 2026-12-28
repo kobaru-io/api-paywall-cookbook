@@ -13,8 +13,8 @@
     },
     "dependencies": {
         "@scure/base": "2.5.1",
-        "@solana/kit": "8.6.0",
-        "@solana/signers": "8.6.0",
+        "@solana/kit": "8.7.0",
+        "@solana/signers": "8.7.0",
         "@x402/evm": "2.34.0",
         "@x402/fetch": "2.34.0",
         "@x402/svm": "2.34.0",
@@ -27,7 +27,7 @@
         "@vitest/ui": "5.1.2",
         "@x402/core": "2.34.0",
         "tsx": "4.23.16",
-        "typescript": "7.0.2",
+        "typescript": "7.1.2",
         "vitest": "5.1.2"
     },
     "engines": {
